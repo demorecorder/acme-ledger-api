@@ -1,0 +1,10 @@
+services:
+  api:
+    image: ${DOCKERHUB_USER:-acmecidemo}/acme-ledger-api:${IMAGE_TAG:-latest}
+    container_name: acme_ledger_staging
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: staging
+      LOG_LEVEL: debug
+    restart: always
