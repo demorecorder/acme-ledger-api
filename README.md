@@ -1,4 +1,4 @@
-# Acme Ledger API....
+# Acme Ledger API
 
 Internal FastAPI service for sandbox ledger summaries and entry validation (`billing-platform@example.internal`).
 
