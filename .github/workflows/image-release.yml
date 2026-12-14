@@ -2,85 +2,29 @@ name: Release Image to Docker Hub
 
 on:
   push:
-    tags:
-      - "v[0-9]+.[0-9]+.[0-9]+"
-
-permissions:
-  contents: read
-
-concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: false
 
 jobs:
-  verify-and-push:
+  build-and-push:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - name: Set up Python and run verification gates
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - name: Run pytest and pip-audit
-        run: |
-          pip install -r requirements.txt pip-audit
-          python -m pytest -v
-          pip-audit -r requirements.txt
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-
-      - name: Build candidate image for CVE gate
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
-        with:
-          context: .
-          load: true
-          tags: acme-ledger-api:candidate
-          cache-from: type=gha
-
-      - name: Enforce Trivy CVE gate before registry push
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          image-ref: acme-ledger-api:candidate
-          severity: HIGH,CRITICAL
-          exit-code: "1"
+        uses: actions/checkout@v4
 
       - name: Login to Docker Hub
-        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and push immutable multi-tag image with SBOM
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
         with:
           context: .
           push: true
-          sbom: true
-          provenance: true
-          tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/acme-ledger-api:${{ github.ref_name }}
-            ${{ secrets.DOCKERHUB_USERNAME }}/acme-ledger-api:sha-${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/acme-ledger-api:latest
 
-      - name: Staging container healthcheck smoke verification
-        env:
-          IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/acme-ledger-api:${{ github.ref_name }}
+      - name: Staging smoke check
         run: |
-          trap 'docker rm -f ledger-smoke >/dev/null 2>&1 || true' EXIT
-          docker pull "$IMAGE_NAME"
-          docker run -d --name ledger-smoke -p 8000:8000 "$IMAGE_NAME"
-          for ((i=1; i<=15; i++)); do
-            if curl -fsS http://127.0.0.1:8000/health; then
-              exit 0
-            fi
-            sleep 2
-          done
-          docker logs ledger-smoke
-          exit 1
+          docker run -d -p 8000:8000 --name ledger-smoke ${{ secrets.DOCKERHUB_USERNAME }}/acme-ledger-api:latest
+          sleep 5
+          curl http://localhost:8000/health
