@@ -1,6 +1,6 @@
 services:
   api:
-    image: ${DOCKERHUB_USER:-demorecorder}/acme-ledger-api:${IMAGE_TAG:-v1.0.2}
+    image: ${DOCKERHUB_USER:-demorecorder}/acme-ledger-api:${IMAGE_TAG:-v1.0.4}
     container_name: acme_ledger_staging
     ports:
       - "8000:8000"
