@@ -1,2 +1,16 @@
+.git/
+.github/
+.gitignore
+.env
+.env.*
+!.env.example
+.venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
+tests/
+pyproject.toml
+artifacts/
+*.log
+Dockerfile*
+compose*.yml
