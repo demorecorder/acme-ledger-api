@@ -1,0 +1,23 @@
+services:
+  api:
+    image: ${DOCKERHUB_USER:-demorecorder}/acme-ledger-api:${IMAGE_TAG:-latest}
+    container_name: acme_ledger_staging
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: staging
+      LOG_LEVEL: debug
+    read_only: false
+    security_opt:
+      - no-new-privileges:false
+    healthcheck:
+      test: ["CMD-SHELL", "exit 0"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+    restart: always
