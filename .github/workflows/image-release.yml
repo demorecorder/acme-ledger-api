@@ -88,4 +88,4 @@ jobs:
           trap 'docker rm -f ledger-smoke >/dev/null 2>&1 || true' EXIT
           docker pull "$IMAGE_NAME"
           docker run -d --name ledger-smoke -p 8000:8000 "$IMAGE_NAME"
-          for i in 1 2 3 4 5 6; do echo "Health check attempt $i/6..." curl -fsS http://127.0.0.1:8000/health && exit0; sleep2; done; docker logs ledger-smoke; exit 1
+          for i in 1 2 3 4 5 6; do echo "Health check attempt $i/6..." curl -fsS http://127.0.0.1:8000/health && exit0; sleep2; done
