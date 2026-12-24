@@ -1,23 +1,25 @@
 services:
   api:
-    image: ${DOCKERHUB_USER:-demorecorder}/acme-ledger-api:${IMAGE_TAG:-latest}
+    image: ${DOCKERHUB_USER:-demorecorder}/acme-ledger-api:${IMAGE_TAG:-v1.0.1}
     container_name: acme_ledger_staging
     ports:
       - "8000:8000"
     environment:
       APP_ENV: staging
-      LOG_LEVEL: debug
-    read_only: false
+      LOG_LEVEL: info
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
     security_opt:
-      - no-new-privileges:false
+      - no-new-privileges:true
     healthcheck:
-      test: ["CMD-SHELL", "exit 0"]
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
       interval: 10s
       timeout: 3s
       retries: 5
     deploy:
       resources:
         limits:
-          cpus: "2.00"
-          memory: 1G
-    restart: always
+          cpus: "0.5"
+          memory: 256M
+    restart: unless-stopped
