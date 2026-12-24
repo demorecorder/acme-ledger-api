@@ -1,10 +1,2 @@
 __pycache__/
 *.pyc
-.git/
-.github/
-.env*
-.venv/
-tests/
-artifacts/
-Dockerfile*
-compose*.yml
